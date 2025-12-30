@@ -1,0 +1,123 @@
+esphome:
+  name: esp32-sensor-node
+  friendly_name: ESP32 Sensor Node
+
+esp32:
+  board: esp32dev
+  framework:
+    type: arduino
+
+logger:
+  level: DEBUG
+
+api:
+  encryption:
+    key: "YOUR_ENCRYPTION_KEY_HERE"
+
+ota:
+  - platform: esphome
+    password: "YOUR_OTA_PASSWORD_HERE"
+
+wifi:
+  ssid: "YOUR_WIFI_SSID"
+  password: "YOUR_WIFI_PASSWORD"
+
+  ap:
+    ssid: "Esp32-Sensor-Node Fallback Hotspot"
+    password: "YOUR_FALLBACK_PASSWORD"
+
+captive_portal:
+
+web_server:
+  port: 80
+
+status_led:
+  pin: GPIO2
+
+sensor:
+  - platform: wifi_signal
+    name: "WiFi Signal"
+    update_interval: 60s
+    
+  - platform: uptime
+    name: "Uptime"
+    
+  - platform: internal_temperature
+    name: "Internal Temperature"
+    
+  - platform: adc
+    pin: GPIO34
+    name: "Analog Sensor"
+    update_interval: 2s
+    attenuation: auto
+    
+  - platform: dht
+    pin: GPIO4
+    model: DHT22
+    temperature:
+      name: "Temperature"
+      filters:
+        - offset: -2.0
+    humidity:
+      name: "Humidity"
+      filters:
+        - offset: 5.0
+    update_interval: 30s
+
+binary_sensor:
+  - platform: status
+    name: "Status"
+    
+  - platform: gpio
+    pin: 
+      number: GPIO0
+      mode: INPUT_PULLUP
+      inverted: true
+    name: "Button"
+    filters:
+      - delayed_on: 10ms
+      - delayed_off: 10ms
+      
+  - platform: gpio
+    pin: GPIO14
+    name: "Motion Sensor"
+    device_class: motion
+    filters:
+      - delayed_on: 100ms
+      - delayed_off: 2s
+
+switch:
+  - platform: gpio
+    pin: GPIO5
+    name: "LED"
+    restore_mode: RESTORE_DEFAULT_OFF
+    
+  - platform: restart
+    name: "Restart"
+
+light:
+  - platform: binary
+    name: "Status Light"
+    output: light_output
+    
+output:
+  - platform: gpio
+    pin: GPIO16
+    id: light_output
+
+text_sensor:
+  - platform: version
+    name: "ESPHome Version"
+    
+  - platform: wifi_info
+    ip_address:
+      name: "IP Address"
+    ssid:
+      name: "WiFi SSID"
+    mac_address:
+      name: "MAC Address"
+
+time:
+  - platform: sntp
+    id: sntp_time
+    timezone: America/Sao_Paulo

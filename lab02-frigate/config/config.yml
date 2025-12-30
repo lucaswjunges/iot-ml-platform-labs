@@ -1,0 +1,102 @@
+mqtt:
+  enabled: false
+
+database:
+  path: /database/frigate.db
+
+model:
+  path: /openvino-model/ssdlite_mobilenet_v2.xml
+  input_tensor: nhwc
+  input_pixel_format: bgr
+  width: 300
+  height: 300
+  labelmap_path: /openvino-model/coco_91cl_bkgr.txt
+
+detect:
+  width: 1280
+  height: 720
+  fps: 5
+  enabled: true
+
+cameras:
+  test_camera:
+    ffmpeg:
+      inputs:
+        - path: 
+            https://demo.unified-streaming.com/k8s/features/stable/video/tears-of-steel/tears-of-steel.ism/.m3u8
+          roles:
+            - detect
+    detect:
+      width: 1280
+      height: 720
+      fps: 5
+    record:
+      enabled: false
+    snapshots:
+      enabled: true
+      timestamp: true
+      bounding_box: true
+    objects:
+      track:
+        - person
+        - car
+        - cat
+        - dog
+      filters:
+        person:
+          min_area: 2000
+          threshold: 0.7
+  
+  mobile_camera:
+    enabled: false
+    ffmpeg:
+      inputs:
+        - path: http://192.168.0.110:4747/mjpegfeed
+          roles:
+            - detect
+      input_args: 
+        - -f
+        - mjpeg
+        - -analyzeduration
+        - "1000000"
+        - -probesize
+        - "5000000"
+    detect:
+      width: 640
+      height: 480
+      fps: 5
+    record:
+      enabled: false
+    snapshots:
+      enabled: true
+      timestamp: true
+      bounding_box: true
+    objects:
+      track:
+        - person
+        - car
+        - cat
+        - dog
+      filters:
+        person:
+          min_area: 1000
+          threshold: 0.6
+
+record:
+  enabled: false
+
+snapshots:
+  enabled: true
+  timestamp: true
+  bounding_box: true
+
+objects:
+  track:
+    - person
+    - car
+    - cat
+    - dog
+
+ffmpeg:
+  hwaccel_args: []
+version: 0.15-1

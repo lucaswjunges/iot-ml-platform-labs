@@ -1,0 +1,52 @@
+# Runtime Data
+data/
+logs/
+*.log
+*.db
+
+# Docker
+node_modules/
+cache/
+
+# Media Files
+*.jpg
+*.png
+*.mp4
+*.avi
+
+# Frigate
+media/clips/
+media/recordings/
+media/exports/
+database/
+
+# ESPHome
+.esphome/
+
+# Node-RED
+node-red-data/node_modules/
+node-red-data-*/node_modules/
+
+# OS Files
+.DS_Store
+Thumbs.db
+*.swp
+*~
+
+# Editor Files
+.vscode/
+.idea/
+*.sublime-*
+
+# Temporary Files
+*.tmp
+*.bak
+*.cache
+
+# Environment
+.env
+.env.local
+
+# Personal notes
+notes.md
+TODO.md

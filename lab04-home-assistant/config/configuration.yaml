@@ -1,0 +1,99 @@
+homeassistant:
+  name: "Home Lab"
+  latitude: -23.5505
+  longitude: -46.6333
+  elevation: 760
+  unit_system: metric
+  time_zone: "America/Sao_Paulo"
+
+default_config:
+
+sensor:
+  - platform: template
+    sensors:
+      living_room_temperature:
+        friendly_name: "Living Room Temperature"
+        unit_of_measurement: "°C"
+        value_template: "{{ (20 + (now().hour * 0.5)) | round(1) }}"
+      
+      outdoor_humidity:
+        friendly_name: "Outdoor Humidity"
+        unit_of_measurement: "%"
+        value_template: "{{ (50 + (now().minute * 0.8)) | round(0) }}"
+
+switch:
+  - platform: template
+    switches:
+      living_room_lights:
+        friendly_name: "Living Room Lights"
+        value_template: "{{ states('input_boolean.living_room_lights') }}"
+        turn_on:
+          service: input_boolean.turn_on
+          target:
+            entity_id: input_boolean.living_room_lights
+        turn_off:
+          service: input_boolean.turn_off
+          target:
+            entity_id: input_boolean.living_room_lights
+
+input_boolean:
+  living_room_lights:
+    name: "Living Room Lights State"
+    initial: false
+
+input_number:
+  thermostat_temperature:
+    name: "Thermostat Temperature"
+    initial: 22
+    min: 10
+    max: 30
+    step: 0.5
+    unit_of_measurement: "°C"
+
+input_select:
+  house_mode:
+    name: "House Mode"
+    options:
+      - "Home"
+      - "Away"
+      - "Sleep"
+      - "Vacation"
+    initial: "Home"
+
+automation:
+  - alias: "Welcome Home"
+    trigger:
+      - platform: state
+        entity_id: input_select.house_mode
+        to: "Home"
+    action:
+      - service: switch.turn_on
+        target:
+          entity_id: switch.living_room_lights
+      - service: notify.persistent_notification
+        data:
+          message: "Welcome home! Lights turned on."
+          title: "Home Automation"
+
+  - alias: "Leaving Home"
+    trigger:
+      - platform: state
+        entity_id: input_select.house_mode
+        to: "Away"
+    action:
+      - service: switch.turn_off
+        target:
+          entity_id: switch.living_room_lights
+      - service: notify.persistent_notification
+        data:
+          message: "Goodbye! All lights turned off."
+          title: "Home Automation"
+
+recorder:
+  purge_keep_days: 30
+  include:
+    domains:
+      - sensor
+      - switch
+      - automation
+      - binary_sensor

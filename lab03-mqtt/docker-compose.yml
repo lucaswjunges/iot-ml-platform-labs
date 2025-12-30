@@ -1,0 +1,30 @@
+services:
+  mosquitto:
+    image: eclipse-mosquitto:2.0
+    container_name: mqtt-broker
+    restart: unless-stopped
+    ports:
+      - "1884:1883"
+      - "9002:9001"
+    volumes:
+      - ./config:/mosquitto/config
+      - ./data:/mosquitto/data
+      - ./logs:/mosquitto/log
+    environment:
+      - MOSQUITTO_USERNAME=admin
+      - MOSQUITTO_PASSWORD=password123
+    networks:
+      - mqtt-network
+
+  mqtt-client:
+    image: eclipse-mosquitto:2.0
+    container_name: mqtt-client
+    depends_on:
+      - mosquitto
+    networks:
+      - mqtt-network
+    command: sleep infinity
+
+networks:
+  mqtt-network:
+    driver: bridge

@@ -1,0 +1,20 @@
+services:
+  esphome:
+    container_name: esphome
+    image: ghcr.io/esphome/esphome:stable
+    volumes:
+      - ./config:/config
+      - ./cache:/cache
+      - /etc/localtime:/etc/localtime:ro
+    restart: unless-stopped
+    privileged: true
+    ports:
+      - "6052:6052"
+    environment:
+      - USERNAME=admin
+      - PASSWORD=admin123
+      - ESPHOME_DASHBOARD_USE_PING=true
+
+networks:
+  default:
+    name: esphome-network
